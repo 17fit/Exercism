@@ -1,0 +1,34 @@
+using System;
+
+public readonly struct Clock : IEquatable<Clock>
+{
+    private readonly int _totalMinutes;
+    private const int MinutesPerDay = 1440;
+    private const int MinutesPerHour = 60;
+
+    public Clock(int hours, int minutes)
+    {
+        int rawMinutes = hours * MinutesPerHour + minutes;
+        _totalMinutes = ((rawMinutes % MinutesPerDay) + MinutesPerDay) % MinutesPerDay;
+    }
+
+    public int Hours => _totalMinutes / MinutesPerHour;
+
+    public int Minutes => _totalMinutes % MinutesPerHour;
+
+    public Clock Add(int minutesToAdd) => new Clock(0, _totalMinutes + minutesToAdd);
+
+    public Clock Subtract(int minutesToSubtract) => new Clock(0, _totalMinutes - minutesToSubtract);
+
+    public override string ToString() => $"{Hours:D2}:{Minutes:D2}";
+
+    public bool Equals(Clock other) => _totalMinutes == other._totalMinutes;
+
+    public override bool Equals(object obj) => obj is Clock other && Equals(other);
+
+    public override int GetHashCode() => _totalMinutes.GetHashCode();
+
+    public static bool operator ==(Clock left, Clock right) => left.Equals(right);
+
+    public static bool operator !=(Clock left, Clock right) => !left.Equals(right);
+}

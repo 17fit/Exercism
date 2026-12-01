@@ -1,0 +1,45 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public static class Dominoes
+{
+    public static bool CanChain(IEnumerable<(int, int)> dominoes)
+    {
+        var list = dominoes.ToList();
+        if (list.Count == 0) return true;
+
+        var used = new bool[list.Count];
+
+        bool Backtrack(int first, int last, int count)
+        {
+            if (count == list.Count)
+                return first == last;
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (used[i]) continue;
+
+                var (a, b) = list[i];
+                if (a == last)
+                {
+                    used[i] = true;
+                    if (Backtrack(first, b, count + 1)) return true;
+                    used[i] = false;
+                }
+                else if (b == last)
+                {
+                    used[i] = true;
+                    if (Backtrack(first, a, count + 1)) return true;
+                    used[i] = false;
+                }
+            }
+
+            return false;
+        }
+
+        used[0] = true;
+        var (startA, startB) = list[0];
+        return Backtrack(startA, startB, 1) || Backtrack(startB, startA, 1);
+    }
+}

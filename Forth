@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public static class Forth
+{
+    public static string Evaluate(string[] instructions)
+    {
+        var stack = new Stack<int>();
+        var customWords = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var line in instructions)
+        {
+            var tokens = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length == 0) continue;
+
+            if (tokens[0] == ":")
+            {
+                if (tokens.Length < 4 || tokens[^1] != ";")
+                    throw new InvalidOperationException();
+
+                string wordName = tokens[1];
+                if (int.TryParse(wordName, out _))
+                    throw new InvalidOperationException();
+
+                var definition = new List<string>();
+                for (int i = 2; i < tokens.Length - 1; i++)
+                {
+                    string token = tokens[i];
+                    if (customWords.TryGetValue(token, out var existingDef))
+                        definition.AddRange(existingDef);
+                    else
+                        definition.Add(token);
+                }
+
+                customWords[wordName] = definition;
+            }
+            else
+            {
+                foreach (var token in tokens)
+                {
+                    ExecuteToken(token, stack, customWords);
+                }
+            }
+        }
+
+        return string.Join(" ", stack.Reverse());
+    }
+
+    private static void ExecuteToken(string token, Stack<int> stack, Dictionary<string, List<string>> customWords)
+    {
+        if (customWords.TryGetValue(token, out var definition))
+        {
+            foreach (var subToken in definition)
+            {
+                ExecuteBuiltIn(subToken, stack);
+            }
+        }
+        else
+        {
+            ExecuteBuiltIn(token, stack);
+        }
+    }
+
+    private static void ExecuteBuiltIn(string token, Stack<int> stack)
+    {
+        if (int.TryParse(token, out int number))
+        {
+            stack.Push(number);
+            return;
+        }
+
+        switch (token.ToUpperInvariant())
+        {
+            case "+":
+                EnsureStackCount(stack, 2);
+                int addB = stack.Pop();
+                int addA = stack.Pop();
+                stack.Push(addA + addB);
+                break;
+
+            case "-":
+                EnsureStackCount(stack, 2);
+                int subB = stack.Pop();
+                int subA = stack.Pop();
+                stack.Push(subA - subB);
+                break;
+
+            case "*":
+                EnsureStackCount(stack, 2);
+                int mulB = stack.Pop();
+                int mulA = stack.Pop();
+                stack.Push(mulA * mulB);
+                break;
+
+            case "/":
+                EnsureStackCount(stack, 2);
+                int divB = stack.Pop();
+                if (divB == 0) throw new DivideByZeroException();
+                int divA = stack.Pop();
+                stack.Push(divA / divB);
+                break;
+
+            case "DUP":
+                EnsureStackCount(stack, 1);
+                stack.Push(stack.Peek());
+                break;
+
+            case "DROP":
+                EnsureStackCount(stack, 1);
+                stack.Pop();
+                break;
+
+            case "SWAP":
+                EnsureStackCount(stack, 2);
+                int swapB = stack.Pop();
+                int swapA = stack.Pop();
+                stack.Push(swapB);
+                stack.Push(swapA);
+                break;
+
+            case "OVER":
+                EnsureStackCount(stack, 2);
+                int overB = stack.Pop();
+                int overA = stack.Peek();
+                stack.Push(overB);
+                stack.Push(overA);
+                break;
+
+            default:
+                throw new InvalidOperationException();
+        }
+    }
+
+    private static void EnsureStackCount(Stack<int> stack, int required)
+    {
+        if (stack.Count < required)
+            throw new InvalidOperationException();
+    }
+}

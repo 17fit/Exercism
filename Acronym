@@ -1,0 +1,15 @@
+using System;
+using System.Linq;
+
+public static class Acronym
+{
+    public static string Abbreviate(string phrase)
+    {
+        char[] separators = { ' ', '-', '_' };
+        string[] words = phrase.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+        
+        return new string(words
+            .Select(word => char.ToUpper(word.First(char.IsLetter)))
+            .ToArray());
+    }
+}

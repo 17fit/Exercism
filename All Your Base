@@ -1,0 +1,33 @@
+using System;
+using System.Collections.Generic;
+
+public static class AllYourBase
+{
+    public static int[] Rebase(int inputBase, int[] inputDigits, int outputBase)
+    {
+        if (inputBase < 2 || outputBase < 2)
+            throw new ArgumentException();
+
+        int decimalValue = 0;
+        foreach (int digit in inputDigits)
+        {
+            if (digit < 0 || digit >= inputBase)
+                throw new ArgumentException();
+
+            decimalValue = decimalValue * inputBase + digit;
+        }
+
+        if (decimalValue == 0)
+            return new[] { 0 };
+
+        var result = new List<int>();
+        while (decimalValue > 0)
+        {
+            result.Add(decimalValue % outputBase);
+            decimalValue /= outputBase;
+        }
+
+        result.Reverse();
+        return result.ToArray();
+    }
+}

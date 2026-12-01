@@ -1,0 +1,48 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public static class Change
+{
+    public static int[] FindFewestCoins(int[] coins, int target)
+    {
+        if (target < 0)
+            throw new ArgumentException();
+
+        if (target == 0)
+            return Array.Empty<int>();
+
+        var validCoins = coins.Where(c => c > 0 && c <= target).Distinct().OrderByDescending(c => c).ToArray();
+        if (validCoins.Length == 0)
+            throw new ArgumentException();
+
+        var queue = new Queue<(int sum, List<int> path)>();
+        var visited = new HashSet<int> { 0 };
+
+        queue.Enqueue((0, new List<int>()));
+
+        while (queue.Count > 0)
+        {
+            var (currentSum, path) = queue.Dequeue();
+
+            foreach (int coin in validCoins)
+            {
+                int nextSum = currentSum + coin;
+                if (nextSum > target || visited.Contains(nextSum))
+                    continue;
+
+                var nextPath = new List<int>(path) { coin };
+                if (nextSum == target)
+                {
+                    nextPath.Sort();
+                    return nextPath.ToArray();
+                }
+
+                visited.Add(nextSum);
+                queue.Enqueue((nextSum, nextPath));
+            }
+        }
+
+        throw new ArgumentException();
+    }
+}
